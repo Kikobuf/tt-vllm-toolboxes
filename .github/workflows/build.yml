@@ -1,0 +1,59 @@
+name: Build and publish tt-vllm toolbox
+
+on:
+  schedule:
+    # Check daily for new tt-inference-server releases
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      tt_inference_server_tag:
+        description: "tt-inference-server image tag to wrap (e.g. 0.14.0-80180b9-7678b70)"
+        required: false
+        default: "latest"
+  push:
+    branches: [main]
+    paths:
+      - "toolboxes/**"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BASE: ghcr.io/${{ github.repository_owner }}/tt-vllm-toolboxes
+
+jobs:
+  check-latest-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.latest.outputs.tag }}
+    steps:
+      - name: Get latest tt-inference-server release tag
+        id: latest
+        run: |
+          TAG=$(curl -s https://api.github.com/repos/tenstorrent/tt-inference-server/releases/latest | jq -r .tag_name)
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check-latest-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push tt-vllm toolbox wrapper
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: toolboxes/vllm-tt-metal/Dockerfile
+          push: true
+          build-args: |
+            TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || 'latest' }}
+          tags: |
+            ${{ env.IMAGE_BASE }}:latest
+            ${{ env.IMAGE_BASE }}:${{ needs.check-latest-release.outputs.tag }}
