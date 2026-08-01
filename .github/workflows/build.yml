@@ -9,7 +9,7 @@ on:
       tt_inference_server_tag:
         description: "tt-inference-server image tag to wrap (e.g. 0.14.0-80180b9-7678b70)"
         required: false
-        default: "latest"
+        default: "0.14.0-80180b9-7678b70"
   push:
     branches: [main]
     paths:
@@ -53,7 +53,7 @@ jobs:
           file: toolboxes/vllm-tt-metal/Dockerfile
           push: true
           build-args: |
-            TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || 'latest' }}
+            TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || '0.14.0-80180b9-7678b70' }}
           tags: |
-            ${{ env.IMAGE_BASE }}:latest
+            ${{ env.IMAGE_BASE }}:0.14.0-80180b9-7678b70
             ${{ env.IMAGE_BASE }}:${{ needs.check-latest-release.outputs.tag }}

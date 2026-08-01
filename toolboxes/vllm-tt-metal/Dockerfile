@@ -6,7 +6,7 @@
 # these images (see tenstorrent/tt-inference-server); we do not rebuild vLLM
 # or tt-metal from source here.
 
-ARG TT_INFERENCE_SERVER_TAG=latest
+ARG TT_INFERENCE_SERVER_TAG=0.14.0-80180b9-7678b70
 FROM ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:${TT_INFERENCE_SERVER_TAG}
 
 LABEL org.opencontainers.image.source="https://github.com/Kikobuf/tt-vllm-toolboxes"

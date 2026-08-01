@@ -66,7 +66,7 @@ before assuming a combination works.
 
 ```bash
 toolbox create tt-vllm \
-  --image ghcr.io/kikobuf/tt-vllm-toolboxes:latest \
+  --image ghcr.io/kikobuf/tt-vllm-toolboxes:0.14.0-80180b9-7678b70 \
   -- --device /dev/tenstorrent --group-add video --security-opt seccomp=unconfined
 
 toolbox enter tt-vllm
@@ -151,7 +151,7 @@ docker run \
   --device /dev/tenstorrent \
   --mount type=bind,src=/dev/hugepages-1G,dst=/dev/hugepages-1G \
   --volume volume_id_llama32-1b:/home/container_app_user/cache_root \
-  ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:latest \
+  ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.14.0-80180b9-7678b70 \
   --model meta-llama/Llama-3.2-1B-Instruct \
   --tt-device n150
 ```
