@@ -6,6 +6,10 @@
 # these images (see tenstorrent/tt-inference-server); we do not rebuild vLLM
 # or tt-metal from source here.
 
+# Tenstorrent never publishes a "latest" tag for this upstream image, so
+# this default is just a point-in-time fallback (for local/manual builds
+# without the build-arg set). CI auto-detects the current tag via
+# scripts/get-latest-vllm-tag.sh rather than relying on this staying current.
 ARG TT_INFERENCE_SERVER_TAG=0.14.0-80180b9-7678b70
 FROM ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:${TT_INFERENCE_SERVER_TAG}
 

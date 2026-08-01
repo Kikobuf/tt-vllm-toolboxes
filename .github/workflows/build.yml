@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tt_inference_server_tag:
-        description: "tt-inference-server image tag to wrap (e.g. 0.14.0-80180b9-7678b70)"
+        description: "tt-inference-server image tag to wrap (e.g. 0.14.0-80180b9-7678b70); leave blank to auto-detect the latest published tag"
         required: false
-        default: "0.14.0-80180b9-7678b70"
+        default: ""
   push:
     branches: [main]
     paths:
@@ -27,10 +27,14 @@ jobs:
     outputs:
       tag: ${{ steps.latest.outputs.tag }}
     steps:
-      - name: Get latest tt-inference-server release tag
+      - uses: actions/checkout@v4
+
+      - name: Get latest vllm-tt-metal image tag
         id: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG=$(curl -s https://api.github.com/repos/tenstorrent/tt-inference-server/releases/latest | jq -r .tag_name)
+          TAG=$(scripts/get-latest-vllm-tag.sh)
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
   build:
@@ -53,7 +57,7 @@ jobs:
           file: toolboxes/vllm-tt-metal/Dockerfile
           push: true
           build-args: |
-            TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || '0.14.0-80180b9-7678b70' }}
+            TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || needs.check-latest-release.outputs.tag }}
           tags: |
             ${{ env.IMAGE_BASE }}:0.14.0-80180b9-7678b70
             ${{ env.IMAGE_BASE }}:${{ needs.check-latest-release.outputs.tag }}
