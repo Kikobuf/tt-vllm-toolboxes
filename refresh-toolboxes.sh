@@ -5,7 +5,8 @@
 #
 # Usage:
 #   ./refresh-toolboxes.sh
-#   ./refresh-toolboxes.sh v0.14.0-80180b9-7678b70   # pin a specific upstream tag
+#   ./refresh-toolboxes.sh <tag>   # pin a specific published tag, e.g. one
+#                                  # listed at https://github.com/Kikobuf/tt-vllm-toolboxes/pkgs/container/tt-vllm-toolboxes
 
 set -euo pipefail
 

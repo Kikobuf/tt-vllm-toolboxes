@@ -66,7 +66,7 @@ before assuming a combination works.
 
 ```bash
 toolbox create tt-vllm \
-  --image ghcr.io/kikobuf/tt-vllm-toolboxes:0.14.0-80180b9-7678b70 \
+  --image ghcr.io/kikobuf/tt-vllm-toolboxes:latest \
   -- --device /dev/tenstorrent --group-add video --security-opt seccomp=unconfined
 
 toolbox enter tt-vllm
@@ -141,7 +141,10 @@ export HF_TOKEN=hf_xxxxxxxxxxxx
 ## Running the Server
 
 Direct `docker run` invocation (what `scripts/run_server.sh` wraps), following
-Tenstorrent's official container interface:
+Tenstorrent's official container interface. Tenstorrent doesn't publish a
+`latest` tag for this image, so swap in a real tag — run
+`scripts/get-latest-vllm-tag.sh` to fetch the current one, rather than
+hardcoding the one-time example below:
 
 ```bash
 docker run \
@@ -151,7 +154,7 @@ docker run \
   --device /dev/tenstorrent \
   --mount type=bind,src=/dev/hugepages-1G,dst=/dev/hugepages-1G \
   --volume volume_id_llama32-1b:/home/container_app_user/cache_root \
-  ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:0.14.0-80180b9-7678b70 \
+  ghcr.io/tenstorrent/tt-inference-server/vllm-tt-metal-src-release-ubuntu-22.04-amd64:<tag> \
   --model meta-llama/Llama-3.2-1B-Instruct \
   --tt-device n150
 ```

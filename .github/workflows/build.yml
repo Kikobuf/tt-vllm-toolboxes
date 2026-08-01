@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tt_inference_server_tag:
-        description: "tt-inference-server image tag to wrap (e.g. 0.14.0-80180b9-7678b70); leave blank to auto-detect the latest published tag"
+        description: "tt-inference-server image tag to wrap (format: vllm-server-version-commit-commit); leave blank to auto-detect the latest published tag"
         required: false
         default: ""
   push:
@@ -16,6 +16,10 @@ on:
       - "toolboxes/**"
       - "scripts/**"
       - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+  packages: write
 
 env:
   REGISTRY: ghcr.io
@@ -59,5 +63,5 @@ jobs:
           build-args: |
             TT_INFERENCE_SERVER_TAG=${{ github.event.inputs.tt_inference_server_tag || needs.check-latest-release.outputs.tag }}
           tags: |
-            ${{ env.IMAGE_BASE }}:0.14.0-80180b9-7678b70
+            ${{ env.IMAGE_BASE }}:latest
             ${{ env.IMAGE_BASE }}:${{ needs.check-latest-release.outputs.tag }}
